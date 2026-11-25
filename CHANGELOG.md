@@ -5,6 +5,14 @@ All notable changes to the RETR0 Client patches. The format follows
 
 ## [Unreleased]
 
+### Fixed
+- **Crash on reaching Player Level 4.** At level 4 Championships unlock, and the built-in "exclusive offer"
+  (UpgradeDiscountPopupHandler, from the game's `data/upgrade_discount_popups.dat.nct`) looks up limited-time
+  series 1751, which the game data does not contain. It then read through the null result (`0x1528ffc`) about 25 s
+  after every start. One instruction now disables that offer: `0x1528f98` `tbz w20, #0, 0x15290e4` becomes
+  `b 0x15290e4` (new `WORD_PATCHES` list in `build_patch.py`, checked against the original instruction like the
+  hooks). Tested on the emulator: a level-4 save that crashed on every start runs, and Championships open.
+
 ## [0.3.0] - 2026-11-25
 
 ### Added

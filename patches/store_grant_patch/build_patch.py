@@ -55,6 +55,15 @@ HOOKS = [
     (0x1516B1C, "ffc305d1", "promo_entry", "racing-code submit: sub sp, sp, #0x170"),
     (0x1CE350C, "ff8303d1", "redir_entry", "CloudCell request -> Java HttpRequest wrapper: sub sp, sp, #0xe0"),
 ]
+# Single-instruction fixes, no cave code: (address, vanilla instruction, new instruction, what it is)
+WORD_PATCHES = [
+    # Level-4 crash (FINDINGS_LOG 2026-11-25, run 42): once Championships unlock, the UpgradeDiscountPopupHandler
+    # update (0x1528f64) looks up series 1751 from data/upgrade_discount_popups.dat.nct, gets null and reads
+    # [x0+0x50] at 0x1528ffc. Turning its "championships unlocked?" test into an unconditional branch to the
+    # function's own exit disables that offer (the path the game already takes below level 4).
+    (0x1528F98, "740a0036", "b 0x15290e4",
+     "UpgradeDiscountPopupHandler update: tbz w20, #0, 0x15290e4 -> b 0x15290e4 (offer disabled)"),
+]
 CFLAGS = ["--target=aarch64-linux-android", "-Os", "-fno-pic", "-fno-pie", "-fno-unroll-loops", "-fno-vectorize",
           "-fno-slp-vectorize", "-ffreestanding", "-fno-builtin", "-mgeneral-regs-only",
           "-fno-stack-protector", "-fno-jump-tables", "-fno-asynchronous-unwind-tables", "-fno-unwind-tables"]
@@ -118,10 +127,19 @@ def main() -> int:
         assert lib[addr:addr + 4] == bytes.fromhex(expect), f"unexpected instruction at 0x{addr:x} ({what})"
         new = branch(addr, syms[handler])
         hooks_out.append({"address": addr, "expect": expect, "new": new.hex(), "handler": handler, "what": what})
+    words_out = []
+    for addr, expect, new, what in WORD_PATCHES:
+        assert lib[addr:addr + 4] == bytes.fromhex(expect), f"unexpected instruction at 0x{addr:x} ({what})"
+        m = re.fullmatch(r"b 0x([0-9a-f]+)", new)
+        assert m, f"unsupported word patch {new!r}"
+        words_out.append({"address": addr, "expect": expect, "new": branch(addr, int(m.group(1), 16)).hex(), "what": what})
     lib[CAVE:CAVE + len(code)] = code
     for h in hooks_out:
         lib[h["address"]:h["address"] + 4] = bytes.fromhex(h["new"])
         print(f"hook 0x{h['address']:x} -> {h['handler']} 0x{syms[h['handler']]:x}")
+    for w in words_out:
+        lib[w["address"]:w["address"] + 4] = bytes.fromhex(w["new"])
+        print(f"word 0x{w['address']:x}: {w['expect']} -> {w['new']} ({w['what']})")
 
     data[lib_off:lib_off + len(lib)] = lib
     crc = zlib.crc32(lib) & 0xFFFFFFFF
@@ -148,6 +166,7 @@ def main() -> int:
         "library_sha256_vanilla": lib_sha_vanilla, "library_sha256_patched": lib_sha,
         "cave": {"address": CAVE, "length": CAVE_LEN, "code": code.hex()},
         "hooks": hooks_out,
+        "word_patches": words_out,
     }, indent=1) + "\n", encoding="utf-8")
     print(f"patch data {PATCH_DATA}")
     build_client()
