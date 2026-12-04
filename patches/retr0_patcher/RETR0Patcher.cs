@@ -1,7 +1,8 @@
 // Project RETR0 - "RETR0 APK patcher.exe": a Windows window for retr0_patcher.py. Independently written.
 //
 // Pick your own Real Racing 3 14.0.1 APK, choose options, press Build. The exe itself patches nothing: it runs
-// retr0_patcher.py (found next to it, or in patches\retr0_patcher\) with Python, and shows its output. The feature
+// retr0_patcher.py with Python and shows its output. The scripts are taken from next to the exe (or patches\ beside
+// it); if they are not there, the copy built into the exe is unpacked to %LOCALAPPDATA%\RETR0\apk_patcher\. The feature
 // list comes from `retr0_patcher.py features`, so it always matches the scripts. Your APK is only read. A keystore
 // password typed here goes to the build only through the RETR0_KS_PASS environment variable of that one run.
 //
@@ -17,7 +18,7 @@ using System.Windows.Forms;
 
 [assembly: System.Reflection.AssemblyTitle("RETR0 APK patcher")]
 [assembly: System.Reflection.AssemblyProduct("Project RETR0")]
-[assembly: System.Reflection.AssemblyVersion("0.4.3.0")]
+[assembly: System.Reflection.AssemblyVersion("0.4.4.0")]
 
 namespace Retr0
 {
@@ -182,8 +183,9 @@ namespace Retr0
             foreach (var c in new[] { Path.Combine(here, "retr0_patcher.py"), Path.Combine(here, @"patches\retr0_patcher\retr0_patcher.py"),
                                       Path.Combine(here, @"..\retr0_patcher\retr0_patcher.py") })
                 if (File.Exists(c)) { script = Path.GetFullPath(c); break; }
+            if (script == null) script = UnpackBuiltInScripts();
             if (script == null)
-                Write("! retr0_patcher.py not found. Keep this exe in the folder it came in (next to the patches folder).\r\n", Color.Firebrick);
+                Write("! retr0_patcher.py not found, and this exe has no built-in copy. Keep the exe next to the patches folder.\r\n", Color.Firebrick);
 
             // Candidates in order; each is tried and must report Python 3.10 or newer (this skips the Microsoft Store
             // stub and old copies bundled with other programs).
@@ -217,6 +219,42 @@ namespace Retr0
                 Write("Python: " + python + (pythonArgs.Length > 0 ? " " + pythonArgs.Trim() : "") + "\r\n", Color.DimGray);
         }
 
+        // The patch scripts are embedded at build time (build_exe.cmd, resource names "patches/..."). Used when the
+        // exe runs on its own, e.g. opened straight from the zip, which copies only the exe to a temp folder.
+        string UnpackBuiltInScripts()
+        {
+            var asm = System.Reflection.Assembly.GetExecutingAssembly();
+            string dest = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                @"RETR0\apk_patcher\" + asm.GetName().Version);
+            int n = 0;
+            try
+            {
+                foreach (string name in asm.GetManifestResourceNames())
+                {
+                    if (!name.StartsWith("patches/")) continue;
+                    string path = Path.Combine(dest, name.Replace('/', '\\'));
+                    byte[] data;
+                    using (var s = asm.GetManifestResourceStream(name))
+                    using (var ms = new MemoryStream()) { s.CopyTo(ms); data = ms.ToArray(); }
+                    Directory.CreateDirectory(Path.GetDirectoryName(path));
+                    if (!File.Exists(path) || !BytesEqual(File.ReadAllBytes(path), data)) File.WriteAllBytes(path, data);
+                    n++;
+                }
+            }
+            catch (Exception e) { Write("! could not unpack the built-in patch scripts: " + e.Message + "\r\n", Color.Firebrick); return null; }
+            string p = Path.Combine(dest, @"patches\retr0_patcher\retr0_patcher.py");
+            if (n == 0 || !File.Exists(p)) return null;
+            Write("Using the patch scripts built into this exe (" + n + " files, unpacked to " + dest + ").\r\n", Color.DimGray);
+            return p;
+        }
+
+        static bool BytesEqual(byte[] a, byte[] b)
+        {
+            if (a.Length != b.Length) return false;
+            for (int i = 0; i < a.Length; i++) if (a[i] != b[i]) return false;
+            return true;
+        }
+
         static bool PythonOk(string exe, string args)
         {
             try
@@ -236,7 +274,12 @@ namespace Retr0
 
         void LoadFeatures()
         {
-            if (python == null || script == null) return;
+            if (python == null || script == null)
+            {
+                featurePanel.Controls.Add(new Label { Text = "The feature choices appear here once Python and the patch scripts are found (see the log below).",
+                    AutoSize = true, ForeColor = Color.Firebrick });
+                return;
+            }
             try
             {
                 var psi = NewStartInfo("features");

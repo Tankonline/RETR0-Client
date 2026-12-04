@@ -5,6 +5,15 @@ All notable changes to the RETR0 Client patches. The format follows
 
 ## [Unreleased]
 
+## [0.4.4] - 2026-12-04
+
+### Fixed
+- **RETR0 APK patcher.exe opened straight from the zip** (or copied on its own) could not find
+  `retr0_patcher.py`, so it showed no feature options and could not build. The patch scripts are now built into
+  the exe and unpacked to `%LOCALAPPDATA%\RETR0\apk_patcher\<version>\` when they are not next to it; scripts
+  next to the exe are still used first. If Python is missing, the options area now says why it is empty.
+  Default output is unchanged (byte-identical).
+
 ## [0.4.3] - 2026-12-04
 
 ### Added
@@ -111,7 +120,8 @@ First public release. Targets Real Racing 3 **14.0.1**, `arm64-v8a`.
   byte-identical builds; zip-aligned and debug-signed outputs.
 - Documentation: how the client is patched, building, installing, one page per feature.
 
-[Unreleased]: https://github.com/Tankonline/RETR0-Client/compare/v0.4.3...HEAD
+[Unreleased]: https://github.com/Tankonline/RETR0-Client/compare/v0.4.4...HEAD
+[0.4.4]: https://github.com/Tankonline/RETR0-Client/releases/tag/v0.4.4
 [0.4.3]: https://github.com/Tankonline/RETR0-Client/releases/tag/v0.4.3
 [0.4.2]: https://github.com/Tankonline/RETR0-Client/releases/tag/v0.4.2
 [0.4.1]: https://github.com/Tankonline/RETR0-Client/releases/tag/v0.4.1

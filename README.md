@@ -76,7 +76,7 @@ APKTool. The **APK patcher** finds them for you and does the rest in one step.
 
 **Windows app:** download `RETR0-APK-patcher-windows-<version>.zip` from the
 [Releases](https://github.com/Tankonline/RETR0-Client/releases) page, unzip it and run **`RETR0 APK patcher.exe`**
-(keep it next to the `patches` folder). It is built from [`RETR0Patcher.cs`](patches/retr0_patcher/RETR0Patcher.cs)
+(it also works opened straight from the zip: the patch scripts are built in). It is built from [`RETR0Patcher.cs`](patches/retr0_patcher/RETR0Patcher.cs)
 with the C# compiler that ships with Windows (`patches\retr0_patcher\build_exe.cmd` builds it yourself; CI builds it
 on every push). It runs the same `retr0_patcher.py`, so Python, the JDK and the Android SDK/NDK are still needed;
 Windows may warn that the exe is unsigned.
