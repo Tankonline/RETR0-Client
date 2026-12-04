@@ -92,7 +92,25 @@ python patches\retr0_patcher\retr0_patcher.py check --apk <your apk>
 python patches\retr0_patcher\retr0_patcher.py build --apk <your apk> --out build\apk
 ```
 
-Add `--no-lan` to skip the LAN client. The individual steps (`patches\store_grant_patch\build_patch.py`, then
+**Options.** The defaults build the standard client; the window, the server panel and the command line offer the
+same choices (`retr0_patcher.py features` lists them):
+
+| Option | Default | Command line |
+|---|---|---|
+| Level 4 crash fix | on | `--without level4_fix` |
+| Time Trials without a login | on | `--without time_trials` |
+| Online Multiplayer (no login or 3G block, rating shown) | on | `--without multiplayer` |
+| Race Teams without a login | on | `--without race_teams` |
+| Store always available without a Google account (64-bit) | on | `--without store_available` |
+| Unlimited Drive (the one gameplay change; 64-bit) | on | `--without unlimited_drive` |
+| Devices: both, 64-bit only or 32-bit only (smaller APK) | both | `--abi arm64` / `--abi armv7` |
+| LAN client | on | `--no-lan` |
+| Fixed server address in the LAN client, IPv4[:port] (no discovery) | none | `--server 203.0.113.5:8780` |
+| Signed copies: debug key, none, or your own keystore | debug | `--signed none` / `--signed own --keystore <file> --ks-alias <alias>` (password in `RETR0_KS_PASS`) |
+
+Always applied: the server redirect, the store grants (nothing is sent to Google Play) and the player name. With the
+defaults the output is byte-identical to earlier builds. Combinations other than the defaults are build-tested
+(each feature off at least once, checked byte for byte in the APK), not tested on every device. The individual steps (`patches\store_grant_patch\build_patch.py`, then
 `patches\retr0_link\build_link.py`) can still be run by hand; see [docs/building.md](docs/building.md).
 
 | Output | Use |

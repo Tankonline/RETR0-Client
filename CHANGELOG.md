@@ -5,6 +5,21 @@ All notable changes to the RETR0 Client patches. The format follows
 
 ## [Unreleased]
 
+## [0.4.2] - 2026-12-04
+
+### Added
+- **APK patcher options** (window, server panel and command line): leave out any of the six features
+  (`--without level4_fix,time_trials,multiplayer,race_teams,store_available,unlimited_drive`), keep one CPU's
+  library (`--abi arm64|armv7`), build a fixed server address into the LAN client (`--server IPv4[:port]`; the
+  device's `retr0_server.txt` still overrides it) and choose the signed copies (`--signed debug|none|own`, own
+  keystore password from `RETR0_KS_PASS`). `retr0_patcher.py features` lists the features. Defaults are
+  unchanged: the output is byte-identical to 0.4.1. `build_patch.py` records the features and CPUs used in
+  `patch_data.json`.
+
+### Fixed
+- **Check tools** now checks every patch source file the build reads (not only the two build scripts), so a
+  missing file is reported before a build starts instead of failing part-way through.
+
 ## [0.4.1] - 2026-12-04
 
 ### Added
@@ -86,7 +101,8 @@ First public release. Targets Real Racing 3 **14.0.1**, `arm64-v8a`.
   byte-identical builds; zip-aligned and debug-signed outputs.
 - Documentation: how the client is patched, building, installing, one page per feature.
 
-[Unreleased]: https://github.com/Tankonline/RETR0-Client/compare/v0.4.1...HEAD
+[Unreleased]: https://github.com/Tankonline/RETR0-Client/compare/v0.4.2...HEAD
+[0.4.2]: https://github.com/Tankonline/RETR0-Client/releases/tag/v0.4.2
 [0.4.1]: https://github.com/Tankonline/RETR0-Client/releases/tag/v0.4.1
 [0.4.0]: https://github.com/Tankonline/RETR0-Client/releases/tag/v0.4.0
 [0.3.0]: https://github.com/Tankonline/RETR0-Client/releases/tag/v0.3.0
