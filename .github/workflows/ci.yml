@@ -34,8 +34,11 @@ jobs:
           ls /tmp/link/com/retr0
       - name: ARM64 handlers assemble
         run: clang --target=aarch64-linux-android -c patches/store_grant_patch/store_grant_patch.S -o /tmp/patch.o && echo "assembled OK"
-      - name: 32-bit (armeabi-v7a) handlers assemble
-        run: clang --target=armv7a-linux-androideabi -mthumb -c patches/store_grant_patch/store_grant_patch32.S -o /tmp/patch32.o && echo "assembled OK"
+      - name: 32-bit (armeabi-v7a) handlers assemble (the runner's NDK clang, as the real build uses)
+        run: |
+          NDK_CLANG="$ANDROID_NDK_LATEST_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/clang"
+          "$NDK_CLANG" --version | head -1
+          "$NDK_CLANG" --target=armv7a-linux-androideabi -mthumb -c patches/store_grant_patch/store_grant_patch32.S -o /tmp/patch32.o && echo "assembled OK"
       - name: Redirect C compiles freestanding, code and data only in .text/.rodata
         run: |
           clang --target=aarch64-linux-android -Os -fno-pic -fno-pie -fno-unroll-loops -fno-vectorize -fno-slp-vectorize \
