@@ -5,6 +5,18 @@ All notable changes to the RETR0 Client patches. The format follows
 
 ## [Unreleased]
 
+### Added
+- **APK patcher** (`patches/retr0_patcher/`): build the RETR0 client from your own RR3 14.0.1 APK in one step.
+  `retr0_patcher.py check` finds the JDK, Android SDK, build-tools, platform, NDK, APKTool and debug keystore;
+  `build` checks the APK's SHA-256, runs the store-grant patch and the RETR0 link build, and writes the client and
+  LAN client (each with a debug-signed copy). Output is byte-identical to a hand build. `retr0_patcher_gui.py` is
+  the same in a window. No APK is published; your APK is only read.
+- `build_patch.py` also accepts the `base.apk` copied off a device (same app, different SHA-256).
+
+### Fixed
+- The 32-bit sources `store_grant_patch32.S` and `cave32.ld` were missing from the repository, so
+  `build_patch.py` could not build the armeabi-v7a library. They are now included.
+
 ## [0.4.0] - 2026-12-04
 
 ### Added

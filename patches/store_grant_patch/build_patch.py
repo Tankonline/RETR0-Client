@@ -32,6 +32,9 @@ NDK = SDK / "ndk/28.2.13676358/toolchains/llvm/prebuilt/windows-x86_64/bin"
 DEBUG_KEYSTORE = Path.home() / ".android/debug.keystore"
 LIB = "lib/arm64-v8a/libRealRacing3.so"
 EXPECT_SHA = "dcfe3788004444bd69e2fb839c18a973b488e94f46f1b818b6c005afdcad1d5f"
+# The same 14.0.1 APK as installed on a device (base.apk): only the signing block bytes differ (same EA certificate,
+# same entries). Accepted too, as build_link.py does; every hooked instruction is still checked byte for byte.
+ACCEPT_SHAS = {EXPECT_SHA, "eb38c10386ddbba2cb121ed3867822623f6b82df86e962e003667d4fac404e3d"}
 
 CAVE, CAVE_LEN = 0x9876C8, 0x938          # zero padding between .eh_frame and .text (RX segment)
 SYMS = {
@@ -268,7 +271,7 @@ def write_member(data: bytearray, z: zipfile.ZipFile, name: str, body: bytes) ->
 
 def main() -> int:
     data = bytearray(SRC_APK.read_bytes())
-    assert hashlib.sha256(data).hexdigest() == EXPECT_SHA, "original APK hash mismatch"
+    assert hashlib.sha256(data).hexdigest() in ACCEPT_SHAS, "not the original RR3 14.0.1 APK (hash mismatch)"
     z = zipfile.ZipFile(SRC_APK)
     info = z.getinfo(LIB)
     assert info.compress_type == zipfile.ZIP_STORED

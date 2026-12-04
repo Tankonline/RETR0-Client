@@ -66,19 +66,40 @@ Details, including lessons learned (like the `x8` return register): **[docs/how-
 
 ## Build
 
-You need your original `real-racing-3-14-0-1.apk`
-(SHA-256 `dcfe3788004444bd69e2fb839c18a973b488e94f46f1b818b6c005afdcad1d5f`), Python 3, the Android NDK 28 and
-build-tools 36. (Java and APKTool are no longer needed.)
+No patched APK is published: you build the client from **your own** Real Racing 3 14.0.1 APK, which is only
+read. The APK is checked by SHA-256 (the original `real-racing-3-14-0-1.apk` is
+`dcfe3788004444bd69e2fb839c18a973b488e94f46f1b818b6c005afdcad1d5f`; the `base.apk` copied off a device is also
+accepted).
+
+You need Python 3.10+, a JDK, the Android SDK (build-tools and a platform), the NDK and, for the LAN client,
+APKTool. The **APK patcher** finds them for you and does the rest in one step.
+
+**Window** (no command line):
 
 ```powershell
-python patches\store_grant_patch\build_patch.py --apk <apk> --out build\apk `
-    --ndk-bin <sdk>\ndk\28.2.13676358\toolchains\llvm\prebuilt\windows-x86_64\bin --build-tools <sdk>\build-tools\36.0.0
+python patches\retr0_patcher\retr0_patcher_gui.py
 ```
+
+Pick your APK and an output folder, press **Check tools**, then **Build**. The
+[RETR0 Server](https://github.com/Tankonline/RETR0-Server) control panel has the same thing under
+**Devices → APK patcher**, with a "Build and use for devices" button that drops the result where the server's
+phone and emulator set-up look for it.
+
+**Command line:**
+
+```powershell
+python patches\retr0_patcher\retr0_patcher.py check --apk <your apk>
+python patches\retr0_patcher\retr0_patcher.py build --apk <your apk> --out build\apk
+```
+
+Add `--no-lan` to skip the LAN client. The individual steps (`patches\store_grant_patch\build_patch.py`, then
+`patches\retr0_link\build_link.py`) can still be run by hand; see [docs/building.md](docs/building.md).
 
 | Output | Use |
 |---|---|
 | `build\apk\rr3_14.0.1_retr0_client.apk` | Swap into an existing install: keeps your progress |
 | `build\apk\rr3_14.0.1_retr0_client_signed.apk` | Debug-signed, for a new install |
+| `build\apk\rr3_14.0.1_retr0_lan_client.apk` (+ `_signed`) | LAN client: finds a RETR0 server on your Wi-Fi |
 
 Builds are **reproducible**: the same original APK gives byte-identical outputs. More: [docs/building.md](docs/building.md).
 
@@ -98,7 +119,9 @@ server's [LAN mode](https://github.com/Tankonline/RETR0-Server/blob/main/docs/fe
 ## Repository layout
 
 ```
-patches/store_grant_patch/       store_grant_patch.S (ARM64 handlers), retr0_redirect.c, cave.ld, build_patch.py
+patches/retr0_patcher/           retr0_patcher.py + retr0_patcher_gui.py (one-step build from your own APK)
+patches/store_grant_patch/       store_grant_patch.S (ARM64) + store_grant_patch32.S (armeabi-v7a), retr0_redirect.c,
+                                 cave.ld, cave32.ld, build_patch.py
 patches/retr0_link/              Redirect.java + Link.java + build_link.py (RETR0 link, Wi-Fi connection)
 patches/ui_text/                 retr0_gui_patch.py (button text, a game-data patch; used by client.ps1 ui-text)
 patches/local_server_redirect/   Redirect.smali + build_redirect_dex.py (0.1.0 Java redirect, reference only)

@@ -18,13 +18,15 @@ jobs:
         with:
           python-version: "3.13"
       - name: Build scripts compile
-        run: python -m py_compile patches/store_grant_patch/build_patch.py patches/ui_text/retr0_gui_patch.py patches/local_server_redirect/build_redirect_dex.py patches/retr0_link/build_link.py
+        run: python -m py_compile patches/store_grant_patch/build_patch.py patches/ui_text/retr0_gui_patch.py patches/local_server_redirect/build_redirect_dex.py patches/retr0_link/build_link.py patches/retr0_patcher/retr0_patcher.py patches/retr0_patcher/retr0_patcher_gui.py
       - name: Build scripts show their options
         run: |
           python patches/store_grant_patch/build_patch.py --help
           python patches/ui_text/retr0_gui_patch.py --help
           python patches/local_server_redirect/build_redirect_dex.py --help
           python patches/retr0_link/build_link.py --help
+          python patches/retr0_patcher/retr0_patcher.py --help
+          python patches/retr0_patcher/retr0_patcher.py build --help
       - name: RETR0 link Java compiles (Java 8 target, android.util.Log stubbed)
         run: |
           mkdir -p /tmp/link
@@ -32,6 +34,8 @@ jobs:
           ls /tmp/link/com/retr0
       - name: ARM64 handlers assemble
         run: clang --target=aarch64-linux-android -c patches/store_grant_patch/store_grant_patch.S -o /tmp/patch.o && echo "assembled OK"
+      - name: 32-bit (armeabi-v7a) handlers assemble
+        run: clang --target=armv7a-linux-androideabi -mthumb -c patches/store_grant_patch/store_grant_patch32.S -o /tmp/patch32.o && echo "assembled OK"
       - name: Redirect C compiles freestanding, code and data only in .text/.rodata
         run: |
           clang --target=aarch64-linux-android -Os -fno-pic -fno-pie -fno-unroll-loops -fno-vectorize -fno-slp-vectorize \
