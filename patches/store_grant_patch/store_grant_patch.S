@@ -19,13 +19,28 @@ grant_entry:
     mov     w9, #10045              // R$ 10045-10050, Gold 10051-10057
     sub     w9, w1, w9
     cmp     w9, #12
-    b.ls    grant
+    b.ls    grant_plain             // (run 50 fix: was `b.ls grant`, which used the x2 UI label as metadata)
     mov     w9, #10461              // M$ 10461-10466
     sub     w9, w1, w9
     cmp     w9, #5
-    b.ls    grant
-    sub     sp, sp, #0x90           // displaced original instruction at 0xb8d6e4
-    b       orig_continue           // 0xb8d6e8
+    b.ls    grant_plain
+    // Run 49: any other product (VIP / car / sale packs) is granted from the reward metadata the store passes in x3
+    // (std::string*, e.g. "type:adhoc,contained_type:rec_pack,id:1000205"). Run 50 (SP-24): with no metadata it is
+    // granted from its own catalogue metadata (e.g. "type:adjustable_pack": the store parser takes the pack from
+    // the active sale offer for this product). Nothing is ever sent to Google Play.
+    cbz     x3, grant_plain
+    ldrb    w9, [x3]
+    tbz     w9, #0, 1f
+    ldr     x10, [x3, #0x10]        // long string: data pointer
+    b       2f
+1:  add     x10, x3, #1             // short string: inline text
+2:  ldrb    w9, [x10]
+    cbz     w9, grant_plain
+    mov     x2, x3                  // metadata override
+    b       grant
+grant_plain:
+    mov     x2, xzr
+    b       grant
 
 // PackManager pack purchase (ELF 0x13ef7e8, src\Store\PackManager.cpp): x1 -> pack offer, product id at +8.
 // The original first checks the Google Play store is available (0xb843d8) and otherwise shows
@@ -46,6 +61,7 @@ pack_entry:
     b       1b
 pack_grant:
     mov     w1, w9
+    mov     x2, xzr
     b       grant
 pack_other:
     stp     x29, x30, [sp, #-0x40]!
@@ -73,6 +89,7 @@ grant:
     stp     x19, x20, [sp, #0x10]
     str     x21, [sp, #0x20]
     mov     w19, w1                 // product id
+    str     x2, [sp, #0x28]         // reward metadata override (std::string*) or 0
 
     adrp    x8, got_store_mgr       // same load sequence as 0xb8d77c..0xb8d78c
     ldr     x8, [x8, :lo12:got_store_mgr]
@@ -84,7 +101,10 @@ grant:
     mov     x20, x0                 // product
 
     add     x0, sp, #0x40           // reward object (0x200 bytes reserved)
-    add     x1, x20, #0x98          // product catalogue metadata string
+    add     x1, x20, #0x98          // product catalogue metadata string ...
+    ldr     x9, [sp, #0x28]
+    cmp     x9, #0
+    csel    x1, x9, x1, ne          // ... or the metadata the store passed (packs)
     add     x2, x20, #0x10
     ldr     w3, [x20, #8]
     bl      reward_parse            // 0xcee2e0
@@ -126,11 +146,11 @@ out:
     ret
 
 fmt_grant:
-    .asciz  "RETR0 preservation grant: store product %d awarded=%d (no purchase)\n"
+    .asciz  "RETR0 grant: product %d awarded=%d (no purchase)\n"
 fmt_missing:
-    .asciz  "RETR0 preservation grant: store product %d not in static store\n"
+    .asciz  "RETR0 grant: product %d not in store\n"
 fmt_pack_other:
-    .asciz  "RETR0 preservation grant: pack product %d not allow-listed, original store path\n"
+    .asciz  "RETR0 pack %d: store path\n"
     .balign 4
 
 // =====================================================================================================
@@ -276,7 +296,7 @@ mode_w:
 fmt_name_loaded:
     .asciz  "RETR0 username loaded: %s\n"
 fmt_name_saved:
-    .asciz  "RETR0 username saved: %s (applies after a restart)\n"
+    .asciz  "RETR0 username saved: %s\n"
     .balign 4
 
 // =====================================================================================================

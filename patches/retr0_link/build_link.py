@@ -62,6 +62,20 @@ def build_hook_dex(work: Path, apk: Path, apktool: Path) -> Path:
     s = hr.read_text(encoding="utf-8")
     assert s.count(SIG) == 1, "HttpRequest.init signature not found"
     hr.write_text(s.replace(SIG, SIG + REWRITE, 1), encoding="utf-8", newline="\n")
+    # Store catalogue (run 49): every return of GooglePlay.getAvailableCatalogItems() goes through
+    # com.retr0.Catalog.augment, which adds the free preservation-grant currency products (STORE_PRESERVATION_GRANTS
+    # SP-22). Both returns use v0 in 14.0.1 (checked below).
+    gp = dec / "smali_classes2/com/ea/nimble/mtx/googleplay/GooglePlay.smali"
+    g = gp.read_text(encoding="utf-8")
+    head = ".method public getAvailableCatalogItems()Ljava/util/List;\n"
+    a = g.index(head)
+    b = g.index(".end method", a)
+    body = g[a:b]
+    assert body.count("return-object v0\n") == 2 and "return-object" not in body.replace("return-object v0\n", ""), body
+    body = body.replace("return-object v0\n",
+                        "invoke-static {v0}, Lcom/retr0/Catalog;->augment(Ljava/util/List;)Ljava/util/List;\n\n"
+                        "    move-result-object v0\n\n    return-object v0\n")
+    gp.write_text(g[:a] + body + g[b:], encoding="utf-8", newline="\n")
     built = work / "rebuilt.apk"
     run(["java", "-jar", apktool, "b", "-f", "-o", built, dec])
     out = work / "classes2_hook.dex"

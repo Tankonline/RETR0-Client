@@ -5,6 +5,20 @@ All notable changes to the RETR0 Client patches. The format follows
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-04
+
+### Added
+- **Weekly Time Trial** (run 46): the login checks in front of Time Trials are answered "logged in", the card stays
+  on its event view, and Drive is always full so Time Trials can be raced any number of times.
+- **Online Multiplayer** (runs 47–48): Race Now no longer asks for a social-network login, the "3G connection"
+  block is lifted (the emulator only has emulated mobile data), and the multiplayer card shows the RETR0 rating
+  instead of RATING PENDING.
+- **Store** (runs 49–51): store grants ported to 32-bit devices (armeabi-v7a), the store is always reported
+  available (nothing is ever sent to Google Play; every product is granted by the RETR0 code), and the RETR0 link's
+  `Catalog.java` adds the currency packs to the store list.
+- **Race Teams** (run 54): the 16 social-login checks in the Race Teams code are answered "logged in" on both
+  arm64 and 32-bit, so teams can be created and joined against a RETR0 server.
+
 ### Fixed
 - **Crash on reaching Player Level 4.** At level 4 Championships unlock, and the built-in "exclusive offer"
   (UpgradeDiscountPopupHandler, from the game's `data/upgrade_discount_popups.dat.nct`) looks up limited-time
@@ -56,7 +70,8 @@ First public release. Targets Real Racing 3 **14.0.1**, `arm64-v8a`.
   byte-identical builds; zip-aligned and debug-signed outputs.
 - Documentation: how the client is patched, building, installing, one page per feature.
 
-[Unreleased]: https://github.com/Tankonline/RETR0-Client/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/Tankonline/RETR0-Client/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/Tankonline/RETR0-Client/releases/tag/v0.4.0
 [0.3.0]: https://github.com/Tankonline/RETR0-Client/releases/tag/v0.3.0
 [0.2.0]: https://github.com/Tankonline/RETR0-Client/releases/tag/v0.2.0
 [0.1.0]: https://github.com/Tankonline/RETR0-Client/releases/tag/v0.1.0
