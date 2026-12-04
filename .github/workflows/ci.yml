@@ -48,6 +48,22 @@ jobs:
           if readelf -SW /tmp/redirect.o | grep -E '\] \.(data|bss|got)'; then echo "writable data in the redirect"; exit 1; fi
           echo "compiled OK"
 
+  patcher-exe:
+    name: RETR0 APK patcher.exe compiles (Windows' own C# compiler)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the exe with build_exe.cmd
+        shell: cmd
+        run: patches\retr0_patcher\build_exe.cmd "%GITHUB_WORKSPACE%\RETR0 APK patcher.exe"
+      - name: SHA-256 of the exe
+        shell: pwsh
+        run: Get-FileHash "RETR0 APK patcher.exe" | Format-List
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RETR0-APK-patcher-exe
+          path: RETR0 APK patcher.exe
+
   safety:
     name: No game material, links resolve
     runs-on: ubuntu-latest
@@ -55,7 +71,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Refuse APKs and other game or binary files
         run: |
-          bad=$(git ls-files | grep -Ei '\.(apk|dex|so|bin|dat|zip|obb|keystore|jks)$' || true)
+          bad=$(git ls-files | grep -Ei '\.(apk|dex|so|bin|dat|zip|obb|keystore|jks|exe|dll)$' || true)
           if [ -n "$bad" ]; then echo "Game or binary files must not be committed:"; echo "$bad"; exit 1; fi
       - name: Check relative links in Markdown
         run: |

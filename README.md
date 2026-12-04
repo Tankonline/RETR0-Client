@@ -74,13 +74,20 @@ accepted).
 You need Python 3.10+, a JDK, the Android SDK (build-tools and a platform), the NDK and, for the LAN client,
 APKTool. The **APK patcher** finds them for you and does the rest in one step.
 
-**Window** (no command line):
+**Windows app:** download `RETR0-APK-patcher-windows-<version>.zip` from the
+[Releases](https://github.com/Tankonline/RETR0-Client/releases) page, unzip it and run **`RETR0 APK patcher.exe`**
+(keep it next to the `patches` folder). It is built from [`RETR0Patcher.cs`](patches/retr0_patcher/RETR0Patcher.cs)
+with the C# compiler that ships with Windows (`patches\retr0_patcher\build_exe.cmd` builds it yourself; CI builds it
+on every push). It runs the same `retr0_patcher.py`, so Python, the JDK and the Android SDK/NDK are still needed;
+Windows may warn that the exe is unsigned.
+
+**Window from Python** (any OS):
 
 ```powershell
 python patches\retr0_patcher\retr0_patcher_gui.py
 ```
 
-Pick your APK and an output folder, press **Check tools**, then **Build**. The
+In either window pick your APK and an output folder, press **Check tools**, then **Build**. The
 [RETR0 Server](https://github.com/Tankonline/RETR0-Server) control panel has the same thing under
 **Devices → APK patcher**, with a "Build and use for devices" button that drops the result where the server's
 phone and emulator set-up look for it.
@@ -137,7 +144,8 @@ server's [LAN mode](https://github.com/Tankonline/RETR0-Server/blob/main/docs/fe
 ## Repository layout
 
 ```
-patches/retr0_patcher/           retr0_patcher.py + retr0_patcher_gui.py (one-step build from your own APK)
+patches/retr0_patcher/           retr0_patcher.py + retr0_patcher_gui.py (one-step build from your own APK),
+                                 RETR0Patcher.cs + build_exe.cmd (the Windows app)
 patches/store_grant_patch/       store_grant_patch.S (ARM64) + store_grant_patch32.S (armeabi-v7a), retr0_redirect.c,
                                  cave.ld, cave32.ld, build_patch.py
 patches/retr0_link/              Redirect.java + Link.java + build_link.py (RETR0 link, Wi-Fi connection)

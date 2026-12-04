@@ -5,6 +5,16 @@ All notable changes to the RETR0 Client patches. The format follows
 
 ## [Unreleased]
 
+## [0.4.3] - 2026-12-04
+
+### Added
+- **RETR0 APK patcher.exe**, a Windows app for the APK patcher with the same options as the Python window. It is
+  built from our own `patches/retr0_patcher/RETR0Patcher.cs` by `build_exe.cmd` with the C# compiler that ships
+  with Windows (no other tools), and CI builds it on every push. It runs `retr0_patcher.py` (it looks for a
+  Python 3.10 or newer, or uses `RETR0_PYTHON`), so the JDK and Android SDK/NDK are still needed. With the
+  defaults its output is byte-identical to the command line's.
+- CI refuses committed `.exe` and `.dll` files: the exe is a release download, not part of the source.
+
 ## [0.4.2] - 2026-12-04
 
 ### Added
@@ -101,7 +111,8 @@ First public release. Targets Real Racing 3 **14.0.1**, `arm64-v8a`.
   byte-identical builds; zip-aligned and debug-signed outputs.
 - Documentation: how the client is patched, building, installing, one page per feature.
 
-[Unreleased]: https://github.com/Tankonline/RETR0-Client/compare/v0.4.2...HEAD
+[Unreleased]: https://github.com/Tankonline/RETR0-Client/compare/v0.4.3...HEAD
+[0.4.3]: https://github.com/Tankonline/RETR0-Client/releases/tag/v0.4.3
 [0.4.2]: https://github.com/Tankonline/RETR0-Client/releases/tag/v0.4.2
 [0.4.1]: https://github.com/Tankonline/RETR0-Client/releases/tag/v0.4.1
 [0.4.0]: https://github.com/Tankonline/RETR0-Client/releases/tag/v0.4.0
