@@ -5,6 +5,8 @@ All notable changes to the RETR0 Client patches. The format follows
 
 ## [Unreleased]
 
+## [0.4.1] - 2026-12-04
+
 ### Added
 - **APK patcher** (`patches/retr0_patcher/`): build the RETR0 client from your own RR3 14.0.1 APK in one step.
   `retr0_patcher.py check` finds the JDK, Android SDK, build-tools, platform, NDK, APKTool and debug keystore;
@@ -16,6 +18,8 @@ All notable changes to the RETR0 Client patches. The format follows
 ### Fixed
 - The 32-bit sources `store_grant_patch32.S` and `cave32.ld` were missing from the repository, so
   `build_patch.py` could not build the armeabi-v7a library. They are now included.
+- `store_grant_patch32.S` now also builds with newer NDK clang (21, NDK 29), which rejected a label-difference
+  immediate. The instruction keeps its 4-byte encoding, so the built APKs are unchanged.
 
 ## [0.4.0] - 2026-12-04
 
@@ -82,7 +86,8 @@ First public release. Targets Real Racing 3 **14.0.1**, `arm64-v8a`.
   byte-identical builds; zip-aligned and debug-signed outputs.
 - Documentation: how the client is patched, building, installing, one page per feature.
 
-[Unreleased]: https://github.com/Tankonline/RETR0-Client/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/Tankonline/RETR0-Client/compare/v0.4.1...HEAD
+[0.4.1]: https://github.com/Tankonline/RETR0-Client/releases/tag/v0.4.1
 [0.4.0]: https://github.com/Tankonline/RETR0-Client/releases/tag/v0.4.0
 [0.3.0]: https://github.com/Tankonline/RETR0-Client/releases/tag/v0.3.0
 [0.2.0]: https://github.com/Tankonline/RETR0-Client/releases/tag/v0.2.0
